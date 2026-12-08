@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_inherit" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+
+            <xpath expr="//field[@name='website']" position="after">
+                <field name="is_tenant"/>
+            </xpath>
+
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="required">true</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='email']" position="attributes">
+                <attribute name="readonly">true</attribute>
+            </xpath>
+
+            <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">Tax</attribute>
+            </xpath>
+
+        </field>
+
+    
+    </record>
+
+    
+    <record id="view_partner_search_inherit_tenant" model="ir.ui.view">
+        <field name="name">res.partner.search.tenant</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+            <filter name="is_tenant" string="Is Tenant" domain="[('is_tenant', '=', True)]"/>
+            </xpath>
+
+
+
+        </field>
+    </record>
+
+        
+</odoo>

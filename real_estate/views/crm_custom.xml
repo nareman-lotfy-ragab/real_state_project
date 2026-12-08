@@ -1,0 +1,32 @@
+<odoo>
+
+    <record id="crm_lead_view_form_inherit" model="ir.ui.view">
+        <field name="name">crm.lead.form.inherit</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='user_id']" position="before">
+                <field name="property_type"/>
+            </xpath>     
+                  <xpath expr="//field[@name='user_id']" position="attributes">
+                <attribute name="string">sales man</attribute>
+                <attribute name="required">True</attribute>
+            </xpath> 
+
+            <xpath expr="//sheet" position="inside">
+                <field name="is_tenant_created" invisible="1"/>
+            </xpath>
+ 
+
+            <xpath expr="//header" position="inside">
+                <button name="creat_tenant"
+                        string="Create Tenant"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="is_tenant_created"/>
+            </xpath>
+
+        </field>
+    </record>
+
+</odoo>
