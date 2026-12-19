@@ -1,6 +1,12 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_property_agent_user,property.agent,model_real_estate_property,real_estate.group_agent,1,1,1,0
 access_property_manager_man,property.manager,model_real_estate_property,real_estate.group_property_manager,1,1,1,1
-access_tenant_manager,tenant.manager,model_real_estate_tenant,group_property_manager,1,1,1,1
-access_tenant_manager,tenant.manager,model_real_estate_tenant,group_tenant,1,1,1,0
-access_lease_manager,lease.manager,model_real_estate_lease,,1,1,1,1
+access_tenant_manager,tenant.manager,model_real_estate_tenant,real_estate.group_property_manager,1,1,1,1
+access_tenant_user,tenant.user,model_real_estate_tenant,real_estate.group_tenant,1,1,1,0
+access_lease_user,lease.user,model_real_estate_lease,real_estate.group_lease_user,1,1,1,0
+access_lease_manager,lease.manager,model_real_estate_lease,real_estate.group_lease_manager,1,1,1,1
+access_lease_payment_user,lease.payment.manager,model_lease_payment,,1,1,1,1
+access_payment_method_user,payment.method.manager,model_payment_method,,1,1,1,1
+access_maintenance_request_user,maintenance.request.user,model_maintenance_request,,1,1,1,0
+access_maintenance_request_wizard,access_maintenance_request_wizard,model_maintenance_request_wizard,,1,1,1,1
+access_payment_wizard_user,access.payment.wizard.user,model_payment_wizard,base.group_user,1,1,1,1

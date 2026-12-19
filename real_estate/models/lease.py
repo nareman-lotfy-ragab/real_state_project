@@ -32,7 +32,16 @@ class Lease(models.Model):
     description = fields.Text(string='Description')
     notes = fields.Text(string='Notes')
     today = fields.Date(string='Today', default=fields.Date.today())
-    
+    created_by = fields.Many2one('res.users',string='Created By', default=lambda self: self.env.user, readonly=True,)
+    duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
+    CurruntlyActive = fields.Boolean(string='Currently Active', compute='_compute_currently_active')
+    total_payment= fields.Float(string='Total Payment', compute='_compute_total_payment', store=True)
+    payment_ids = fields.One2many('lease.payment', 'lease_id', string='Payments')
+    lease_request_ids = fields.One2many('maintenance.request', 'lease_id', string='Maintenance Requests')
+
+    next_payment_date = fields.Date(string='Last Reminder Sent')
+    last_reminder_sent = fields.Date(string='Last Reminder Sent', readonly=True)
+
 
 
     state = fields.Selection([
@@ -120,3 +129,64 @@ class Lease(models.Model):
         for record in self:
             record.notes = record.tenant_id.name
 
+
+
+
+    @api.depends('payment_ids.amount' )
+    def _compute_total_payment(self):
+        """Calculate total payment made for the lease"""
+        for record in self:
+            total_payment = sum(payment.amount for payment in record.payment_ids)
+            record.total_payment = total_payment
+   
+
+    @api.depends('start_date', 'end_date')
+    def _compute_duration(self):
+        """Calculate lease duration in months"""
+        for record in self:
+            if record.start_date and record.end_date:
+                duration = record.end_date - record.start_date
+                record.duration_months = int(duration.days / 30)
+            else:
+                record.duration_months = 0
+
+    @api.depends('start_date', 'end_date', 'state')
+    def _compute_currently_active(self):
+        """check if the lease is currently active """
+        today = fields.Date.today()
+        for record in self:
+            # if record.state == 'active' and record.start_date <= today <= record.end_date:
+            #     record.CurruntlyActive = True
+            # else:
+            #     record.CurruntlyActive = False
+            record.CurruntlyActive = False
+
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_payment_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_sent = fields.Date.today()
+
+
+
+    def _cron_auto_expire_leases(self):
+        """Scheduled action - expire leases whose end date has passed"""
+        today = fields.Date.today()
+        expired_leases = self.search([
+            ('end_date', '<', today),
+        ])
+        for lease in expired_leases:
+            lease.write({'state': 'expired'})
+
+    

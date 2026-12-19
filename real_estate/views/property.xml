@@ -18,6 +18,7 @@
                 <field name="square_feet"/>
                 <field name="property_type"/>
                 <field name="agent_id"/>
+                <field name="monthly_revenue"/>
             </tree>
         </field>
     </record>
@@ -33,7 +34,20 @@
             </p>
         </field>
     </record>
-        <!-- Property Form View -->
+
+    <record id="ir_cron_update_property_monthly_rent" model="ir.cron">
+        <field name="name">Real Estate: Auto Update property Monthly Rent </field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_update_property_monthly_rent()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">months</field>
+        <field name="numbercall">-1</field>
+        <field name="nextcall" eval="(DateTime.now() + timedelta(days=1)).strftime('%Y-%m-%d 02:40:00')"/>
+        <field name="doall" eval="False"/>
+        <field name="active" eval="True"/>
+    </record>
+    <!-- Property Form View -->
     <record id="view_property_form" model="ir.ui.view">
         <field name="name">real_estate.property.form</field>
         <field name="model">real_estate.property</field>
@@ -46,11 +60,27 @@
             </header>
 
                 <sheet>
+
+
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leases"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <field name="lease_ids"
+                                widget="statinfo"
+                                string="Leases"/>
+                        </button>
+                    </div>
+
+                    
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
                     <div class="oe_title">
                         <h1>
                             <field name="name" placeholder="Property Name"/>
                         </h1>
                     </div>
+
                     <group string="Property Details">
                         <group>
                             <field name="available"/>
@@ -69,6 +99,17 @@
                     <notebook>
                         <page string="Description">
                             <field name="description"/>
+                        </page>
+
+                        <page string="Leases">
+                            <field name="lease_ids" readonly="1">
+                                <tree string="Leases" create="false"  delete="false"  >
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>

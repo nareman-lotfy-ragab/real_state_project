@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    
+    <!-- Listing Page Template -->
+    <template id="tenant_listing_page" name="tenant Listings">
+        <t t-call="website.layout">
+            <t t-set="head_title" t-value="'Tenant Listings'"/>
+            <div id="wrap" class="oe_structure">
+                <div class="container mt-5">
+                    <h1 class="mb-4">Tenant Listings</h1>
+                    <div class="row">
+                        <t t-foreach="tenants" t-as="tenant">
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100">
+                                    <div class="card-body">
+                                        <h5 class="card-title"><t t-esc="tenant.name"/></h5>
+                                        <p class="card-text"><strong>Email:</strong> <span t-field="tenant.email"/></p>
+                                        <p class="card-text"><strong>Phone:</strong> <span t-field="tenant.phone"/></p>
+                                        <!-- Add more tenant details as needed -->
+                                        <a t-attf-href="/tenant/#{tenant.id}" 
+                                           class="btn btn-primary">View Details</a>
+                                    </div>
+                                </div>
+                            </div>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+    
+    
+    
+</odoo>

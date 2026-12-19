@@ -25,7 +25,9 @@ class Tenant(models.Model):
     ], string='Property Type')
 
     age = fields.Integer(string='Age', readonly=True)
-    
+    paid_amount = fields.Float(string='Paid Amount', compute='_compute_paid_amount', store=True)
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')
+    user_id = fields.Many2one('res.users', string='Related User', index=True)
 
     def show_tenant_name(self):
         """Show tenant name in the log"""
@@ -77,3 +79,35 @@ class Tenant(models.Model):
         default['notes'] = 'not villa'
 
         return super().copy(default)
+
+
+# taaaaaaaaaassssssssssskkkkkkkkkkkkk
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+        if self.property_type:
+            self.notes = f"Property type is {self.property_type}"
+    
+    @api.depends('lease_ids.monthly_rent', 'lease_ids.state')
+    def _compute_paid_amount(self):
+        for record in self:
+            active_leases = record.lease_ids.filtered(
+                lambda lease: lease.state == 'active'
+            )
+
+            record.paid_amount = sum(
+                active_leases.mapped('monthly_rent')
+            )
+
+
+    #=============================
+
+    def action_view_leases(self):
+        return {
+            'type': 'ir.actions.act_window',
+            'name': 'Leases',
+            'res_model': 'real_estate.lease',
+            'view_mode': 'tree,form',
+            'domain': [('tenant_id', '=', self.id)],
+            'target': 'current',
+        }

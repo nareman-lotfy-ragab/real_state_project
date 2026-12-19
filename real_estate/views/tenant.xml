@@ -28,6 +28,17 @@
                 </header>
 
                 <sheet>
+                #========task======
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_leases"
+                                type="object"
+                                class="oe_stat_button"
+                                icon="fa-file-text-o">
+                            <field name="lease_ids"
+                                widget="statinfo"
+                                string="Leases"/>
+                        </button>
+                    </div>
                     <group>
                         <field name="name"/>
                         <field name="email"/>
@@ -36,12 +47,25 @@
                         <field name="date_joined"/>
                         <field name="date_of_birth"/> 
                         <field name= "property_type"/>
+                        <field name="user_id"/>
                         <field name="active"/> 
+                        #taskkkk
+                        <field name="paid_amount" readonly="1"/>
                         <field name="age"/>
                     </group>
                     <notebook>
                         <page string="notes">
                             <field name="notes"/>
+                        </page>
+                        <page string="Leases">
+                            <field name="lease_ids" readonly="1">
+                                <tree string="Leases" create="false"  delete="false"  >
+                                    <field name="name"/>
+                                    <field name="tenant_id"/>
+                                    <field name="start_date"/>
+                                    <field name="end_date"/>
+                                </tree>
+                            </field>
                         </page>
                     </notebook>
                 </sheet>

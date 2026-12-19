@@ -1,5 +1,7 @@
 from odoo import models, fields, api
-from odoo.exceptions import  UserError
+from odoo.exceptions import UserError  # type: ignore[reportMissingImports]
+
+
 
 class Property(models.Model):
     _name = 'real_estate.property'
@@ -11,6 +13,7 @@ class Property(models.Model):
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string='Square Feet', digits=(10, 2))
+    created_date = fields.Datetime(string='Created Date', default=fields.Datetime.now, readonly=True)
     agent_id = fields.Many2one('res.users', string='Agent')
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
@@ -18,6 +21,26 @@ class Property(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True)
+    image_1920 = fields.Image(string="Property Image", max_width=1920, max_height=1920)
+    # bathrooms=fields.Integer(string='Bathrooms', required=True)
+    available_from=fields.Datetime()
+    # deposit_required=fields.Float(string='Deposit Required', required=True)
+
+    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')    
+    
+    monthly_revenue = fields.Float(
+        string="Monthly Revenue",
+        compute='_compute_monthly_revenue'
+    )
+
+    @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
+    def _compute_monthly_revenue(self):
+        for record in self:
+            # This filters and sums - reads related records
+            active_leases = record.lease_ids.filtered(
+                lambda l: l.state != 'expired' and l.state != 'cancelled'
+            )
+            record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
     def mark_as_available(self):
         """Mark property as available"""
         if not self.env.user.has_group('real_estate.group_property_manager'):
@@ -42,3 +65,34 @@ class Property(models.Model):
             'price' : False,
         })
         return super().copy(default)
+
+
+    def action_view_leases(self):
+            return {
+                'type': 'ir.actions.act_window',
+                'name': 'Leases',
+                'res_model': 'real_estate.lease',
+                'view_mode': 'tree,form',
+                'domain': [('property_id', '=', self.id)],
+                'target': 'current',
+            }
+
+
+
+    # def _cron_update_property_monthly_rent(self):
+    #     """Cron job to update the monthly rent of properties every momth by 10%"""
+    #     for property in self.search([]):
+    #         property.monthly_rent *= 1.10
+
+
+
+
+            
+    def _cron_update_property_monthly_rent(self):
+        """Cron job to increase property monthly rent by 10% every month"""
+
+        properties = self.search([])
+
+        for property in properties:
+            property.price *= 1.10
+            property.write({'price': property.price})
